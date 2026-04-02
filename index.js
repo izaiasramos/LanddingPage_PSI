@@ -38,7 +38,7 @@ var telefone = document.getElementById('telefone').value;
 var mensagem = document.getElementById('mensagem').value;
 
 // Monta a mensagem usando \n para quebras de linha
-var texto = "Contato via Landing Page:\n" +
+var texto = "Contato pelo site:\n" +
             "Nome: " + nome + "\n" +
             "E-mail: " + email + "\n" +
             "Telefone: " + telefone + "\n" +
