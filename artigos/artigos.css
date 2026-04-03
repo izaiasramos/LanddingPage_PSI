@@ -221,6 +221,25 @@ a {
   font-weight: 500;
 }
 
+.article-content a,
+.aside-card a,
+.cta-card a,
+.related-card a {
+  color: var(--brand-primary-dark);
+  text-decoration: underline;
+  text-decoration-color: rgba(216, 93, 10, 0.28);
+  text-underline-offset: 0.18em;
+  font-weight: 700;
+}
+
+.article-content a:hover,
+.aside-card a:hover,
+.cta-card a:hover,
+.related-card a:hover {
+  color: var(--brand-primary);
+  text-decoration-color: rgba(249, 109, 14, 0.5);
+}
+
 .article-content ul {
   padding-left: 1.25rem;
 }

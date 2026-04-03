@@ -291,15 +291,30 @@ a {
     }      
 
     /*BOTÂO WHATS*/
+    .banner-frases-wrapper {
+      position: relative;
+    }
+
     .floating-button {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 10px;
+      right: 15px;
       z-index: 1000;
+      transition: top 0.22s ease, bottom 0.22s ease, transform 0.22s ease;
     }
     @media (max-width: 768px) {
       .floating-button {
+        position: absolute;
+        top: var(--floating-hero-top, 0px);
+        bottom: auto;
+        right: 18px;
+        transform: translateY(-50%);
+      }
+      .floating-button.is-floating-default {
+        position: fixed;
+        top: auto;
         bottom: 100px;
+        transform: none;
       }
     }
     
@@ -494,19 +509,29 @@ a {
         flex-direction: column;
         justify-content: space-between;
         height: 100%;
+        width: min(100%, 24rem);
         max-width: 100%;
       }
       .banner-overlay-content .banner-text {
         flex-shrink: 0;
+        padding: 0.35rem 0.45rem 0.65rem;
+        filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.26));
       }
       .banner-overlay-content .banner-cta {
         margin-top: auto;
       }
       .banner-overlay h2 {
-        font-size: 1.5rem;
+        font-size: 1.58rem;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        text-shadow: 0 3px 16px rgba(0, 0, 0, 0.62);
+        margin-bottom: 0.7rem;
       }
       .banner-overlay p {
-        font-size: 0.9rem;
+        font-size: 0.96rem;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.95);
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.56);
         margin-bottom: 0;
       }
     }
@@ -698,6 +723,41 @@ a {
         animate();
       }
     
+      const floatingButton = document.querySelector('.floating-button');
+      const heroWrapper = document.querySelector('.banner-frases-wrapper');
+
+      const syncFloatingButtonPosition = () => {
+        if (!floatingButton) {
+          return;
+        }
+
+        if (window.innerWidth > 768 || !heroWrapper) {
+          floatingButton.classList.add('is-floating-default');
+          return;
+        }
+
+        if (container) {
+          const barCenter = container.offsetTop + (container.offsetHeight / 2);
+          floatingButton.style.setProperty('--floating-hero-top', `${barCenter}px`);
+        }
+
+        const wrapperRect = heroWrapper.getBoundingClientRect();
+        const heroIsVisible = wrapperRect.top < window.innerHeight * 0.9 && wrapperRect.bottom > 120;
+        floatingButton.classList.toggle('is-floating-default', !heroIsVisible);
+      };
+
+      if (floatingButton && heroWrapper) {
+        syncFloatingButtonPosition();
+
+        const floatingButtonObserver = new IntersectionObserver(() => {
+          syncFloatingButtonPosition();
+        }, { threshold: [0, 0.05, 0.2] });
+
+        floatingButtonObserver.observe(heroWrapper);
+        window.addEventListener('resize', syncFloatingButtonPosition, { passive: true });
+        window.addEventListener('orientationchange', syncFloatingButtonPosition, { passive: true });
+      }
+
       // Pausa ao passar o mouse
       frasesRolagem.addEventListener('mouseover', () => {
         cancelAnimationFrame(animationFrameId);
@@ -738,8 +798,8 @@ a {
           <div class="textSobre mt-4 px-md-0 w-100 w-full ms-2 pe-2">
             <p class="text-secondary fs-5 w-100 w-full" style="font-weight: 500;">Sou psicóloga infantojuvenil, pós-graduanda em TCC para crianças e adolescentes e em Inteligência Parental.</p>
             <span class="d-block text-secondary fs-5 fw-bold mt-3 ms-0">Atendo:</span>
-            <span class="d-block text-secondary fs-5 fw-bolder my-1">crianças de 2 a 11 anos e adolescentes de 12 a 19 anos.</span>
-            <span class="d-block text-secondary fw-bold fs-5">Atendimento online: acima de 7 anos.</span>
+            <span class="d-block text-secondary fs-5 fw-bolder my-1">crianças de 2 a 11 anos - adolescentes de 12 a 19 anos.</span>
+            <span class="d-block text-secondary fw-bold fs-5">Atendimento Online: Acima de 7 anos.</span>
             <p class="text-secondary fs-5 mt-3" style="font-weight: 500;">Auxilio os pais com orientações sobre desenvolvimento infantil para lidar melhor com os desafios do dia a dia e construírem uma relação mais saudável e harmoniosa com seus filhos.</p>
             <p class="text-secondary fs-5 mt-3" style="font-weight: 500;">Como psicóloga infantil e para adolescentes em São Paulo, ofereço atendimento especializado com foco no desenvolvimento emocional, comportamental e familiar. Meu trabalho também inclui orientação parental, ajudando famílias a fortalecer vínculos, melhorar a comunicação e desenvolver estratégias mais seguras para cada fase da infância e da adolescência.</p>
           </div>
@@ -779,7 +839,7 @@ a {
             <p style="color: rgba(255,255,255,0.75); font-weight: bold; font-size: 17px;">Cada caso é único. O atendimento é pensado para compreender a realidade da sua família e construir um caminho possível, respeitoso e personalizado.</p>
                 </div>
             </div>
-            <div class="impact col-md-4 text-center mb-4">
+            <div class="impact col-md-4 text-center mb-4" id="home-orientacao-parental">
           <div class="impact-card p-4">
             <i class="bi bi-lightbulb-fill fs-1 mb-3" style="color: #ff6b00;"></i>
             <h4 style="color: #fff; font-weight: bold;">Orientação Parental</h4>
@@ -806,9 +866,9 @@ a {
             <div class="row fs-5 w-100">
               <div class="col-md-6">
                 <ul class="list-unstyled ms-md-5" style="color: rgba(255,255,255,0.78);">
-                  <li class="mb-3 fw-bold"><i class="bi bi-check-circle-fill me-2" style="color: #ff6b00;"></i>Elaboração do luto, incluindo perdas, separações e mudanças significativas</li>
+                  <li class="mb-3 fw-bold"><i class="bi bi-check-circle-fill me-2" style="color: #ff6b00;"></i>Elaboração do luto (perdas, separações e mudanças significativas)</li>
                   <li class="mb-3 fw-bold"><i class="bi bi-check-circle-fill me-2" style="color: #ff6b00;"></i>Reprogramação e orientação parental, fortalecendo o papel dos pais como referência emocional</li>
-                  <li class="mb-3 fw-bold"><i class="bi bi-check-circle-fill me-2" style="color: #ff6b00;"></i>Dificuldades emocionais e comportamentais em crianças e adolescentes, como ansiedade, irritabilidade, agressividade, medo e insegurança</li>
+                  <li class="mb-3 fw-bold"><i class="bi bi-check-circle-fill me-2" style="color: #ff6b00;"></i>Dificuldades emocionais e comportamentais em crianças e adolescentes (ansiedade, irritabilidade, agressividade, medo, insegurança)</li>
                   <li class="mb-3 fw-bold"><i class="bi bi-check-circle-fill me-2" style="color: #ff6b00;"></i>Conflitos familiares, promovendo relações mais saudáveis e respeitosas</li>
                 </ul>
               </div>
@@ -822,7 +882,13 @@ a {
               </div>
             </div>
             <p class="mt-4 fw-bold fs-5" style="color: rgba(255,255,255,0.8); text-align:center; max-width: 1100px;">
-              Meu trabalho é voltado para ajudar crianças e adolescentes a compreenderem suas emoções e desenvolverem recursos internos, enquanto os pais aprendem estratégias práticas para lidar com os desafios do dia a dia com mais segurança e conexão.
+              Meu trabalho é voltado para ajudar crianças e adolescentes a compreender suas emoções e desenvolver recursos internos, enquanto os pais aprendem estratégias práticas para lidar com os desafios do dia a dia com mais segurança e conexão.
+            </p>
+            <p class="mt-3 fw-bold fs-6" style="color: rgba(255,255,255,0.82); text-align:center; max-width: 1100px;">
+              Se você quer entender melhor como esse trabalho acontece na prática, leia também o artigo
+              <a href="/artigos/orientacao-parental-como-funciona/" style="color: #ffd2b2;">sobre orientação parental</a>
+              e o conteúdo sobre
+              <a href="/artigos/psicologa-infantil-sao-paulo/" style="color: #ffd2b2;">quando procurar ajuda psicológica infantil</a>.
             </p>
           </div>
         </div>
@@ -839,7 +905,7 @@ a {
       </p>
       <div class="row g-4">
         <!-- Card 1 -->
-        <div class="col-md-4">  
+        <div class="col-md-4" id="home-desafios-emocionais">  
             <div class="card p-0 border-0 shadow-lg text-center">  
                 <img loading="lazy" src="img/cards/desafiosEmocionais.webp" alt="Psicóloga infantil para desafios emocionais em crianças e adolescentes" class="card-img" style="width: 100%; height: 35vh;">  
                 <div class="p-4">  
@@ -849,7 +915,7 @@ a {
             </div>  
         </div>  
         <!-- Card 2 -->
-        <div class="col-md-4">
+        <div class="col-md-4" id="home-conflitos-familiares">
           <div class="card p-0 border-0 shadow-lg text-center" style=" color: #333; border-radius: 10px;">
             <img loading="lazy" src="img/cards/conflitos.webp" alt="Orientação parental para conflitos familiares por Bruna Bessa" class="card-img" style="width: 100%; height: 35vh;">
             <div class="p-4">
@@ -890,7 +956,7 @@ a {
         </div>
   
         <!-- Card 6 - Quando buscar ajuda para o adolescente -->
-        <div class="col-md-4">
+        <div class="col-md-4" id="home-desafios-adolescencia">
           <div class="card p-0 border-0 shadow-lg text-center">
             <img loading="lazy" src="img/cards/adolescencia.webp" alt="Psicóloga juvenil online para desafios da adolescência" class="card-img" style="width: 100%; height: 35vh;">
             <div class="p-4">
@@ -900,6 +966,13 @@ a {
           </div>
         </div>
       </div>
+      <p class="fw-bold mt-4 mb-0" style="max-width: 900px; margin: 0 auto; color: #4b5563;">
+        Alguns desses sinais aparecem com mais detalhes nos artigos sobre
+        <a href="/artigos/sinais-de-ansiedade-em-criancas-e-adolescentes/">ansiedade, irritabilidade e dificuldade emocional</a>,
+        <a href="/artigos/orientacao-parental-como-funciona/">orientação parental</a>
+        e
+        <a href="/artigos/psicologa-infantil-sao-paulo/">quando procurar uma psicóloga infantil em São Paulo</a>.
+      </p>
       <div class="glass-button">
         <a href="#contact-section" class="btn btn-lg mt-5">Agende Sua Consulta</a>
       </div>    
@@ -915,6 +988,13 @@ a {
         <p class="content-hub-copy">
           Estes conteudos aprofundam temas importantes da psicologia infantil, adolescencia e orientacao parental.
           Em cada pagina, voce encontra explicacoes objetivas e caminhos para entrar em contato quando fizer sentido para a sua familia.
+        </p>
+        <p class="content-hub-copy" style="max-width: 860px; margin: 0 auto;">
+          Se quiser, voce tambem pode partir dos temas principais da pagina inicial:
+          <a href="#home-orientacao-parental">orientacao parental</a>,
+          <a href="#home-desafios-emocionais">desafios emocionais</a>
+          e
+          <a href="#home-desafios-adolescencia">dificuldades na adolescencia</a>.
         </p>
       </div>
     </div>
@@ -1133,7 +1213,7 @@ a {
     <!-- Linha de Copyright -->
     <div class="row mt-4">
       <div class="col-12 text-center">
-        <p class="text-muted small mb-0">&copy; 2025 Bruna Bessa. Todos os direitos reservados.</p>
+        <p class="text-muted small mb-0">&copy; 2026 Bruna Bessa. Todos os direitos reservados.</p>
       </div>
     </div>
   </div>
