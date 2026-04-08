@@ -8,24 +8,46 @@ document.querySelector('.scroll-to-top').addEventListener('click', function(e) {
   });
 
 
-//SCRIPT PARA FECHAR O MENU MOBILE AO CLICAR FORA DELE
-document.addEventListener('click', function(event) {
 const collapseElement = document.getElementById('navbarToggleExternalContent');
 const toggler = document.querySelector('.navbar-toggler');
-if (toggler.contains(event.target)) return;
+
+function setMobileMenuState(isOpen) {
+  if (!collapseElement || !toggler) return;
+  collapseElement.classList.toggle('show', isOpen);
+  toggler.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+if (collapseElement && toggler) {
+  toggler.addEventListener('click', function() {
+    const isOpen = collapseElement.classList.contains('show');
+    setMobileMenuState(!isOpen);
+  });
+
+  collapseElement.querySelectorAll('a').forEach(function(link) {
+    link.addEventListener('click', function() {
+      setMobileMenuState(false);
+    });
+  });
+}
+
+
+//SCRIPT PARA FECHAR O MENU MOBILE AO CLICAR FORA DELE
+document.addEventListener('click', function(event) {
+if (!collapseElement || !toggler || toggler.contains(event.target)) return;
 if (collapseElement.classList.contains('show') && !collapseElement.contains(event.target)) {
-    let collapseInstance = bootstrap.Collapse.getInstance(collapseElement);
-    if (!collapseInstance) {
-    collapseInstance = new bootstrap.Collapse(collapseElement, { toggle: false });
-    }
-    collapseInstance.hide();
+    setMobileMenuState(false);
 }
 });
+
+function trackEvent(eventName, params) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: eventName, ...params });
+}
 
 // ENVIAR EVENTO DE CLIQUE PARA ANALYTICS AO CLICAR NO BOTÃO DO WHATSAPP 
 document.querySelector('.floating-btn').addEventListener('click', function(e) {
   e.preventDefault(); // Impede o comportamento padrão do link
-  gtag('event', 'click_whatsapp', { 'event_category': 'Engagement', 'event_label': 'WhatsApp Button' });
+  trackEvent('click_whatsapp', { event_category: 'Engagement', event_label: 'WhatsApp Button' });
   window.open(this.href, '_blank'); // Abre o link do WhatsApp após o evento
 });
 
@@ -51,7 +73,7 @@ var numeroWhatsApp = "5511968174258";
 var url = "https://wa.me/" + numeroWhatsApp + "?text=" + encodeURIComponent(texto);
 
 // Enviar evento para o Google Analytics ao enviar o formulário
-gtag('event', 'form_submission', { 'event_category': 'Engagement', 'event_label': 'Contact Form' });
+trackEvent('form_submission', { event_category: 'Engagement', event_label: 'Contact Form' });
 
 // Adicionar um pequeno atraso para garantir que o evento seja enviado
 setTimeout(function() {
